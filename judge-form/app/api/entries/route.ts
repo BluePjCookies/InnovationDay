@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase'
 
 export async function GET() {
-  const { data } = await supabase.from('entries').select('id, name').order('name')
+  const { data, error } = await supabase.from('entries').select('id, name').order('name')
+  if (error) return Response.json({ error: error.message }, { status: 500 })
   return Response.json(data ?? [])
 }

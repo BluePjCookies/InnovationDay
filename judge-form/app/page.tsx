@@ -1,32 +1,9 @@
 'use client'
 import { useState, useEffect, FormEvent, CSSProperties } from 'react'
+import { LEVELS, GROUPS, ALL } from '@/lib/criteria'
 
 type Entry = { id: string; name: string }
 
-const LEVELS = ['Emerging', 'Developing', 'Competent', 'Exemplary']
-
-const GROUPS = [
-  { title: 'Functionality', weight: 45, items: [
-    { key: 'implemented_features', label: 'Implemented features', w: 15 },
-    { key: 'ease_of_use', label: 'Ease of use', w: 15 },
-    { key: 'innovation', label: 'Innovation & originality', w: 15 },
-  ]},
-  { title: 'Practicality', weight: 30, items: [
-    { key: 'relevance', label: 'Relevance to problem statement', w: 15 },
-    { key: 'feasibility', label: 'Feasibility', w: 15 },
-  ]},
-  { title: 'Pitching', weight: 20, items: [
-    { key: 'slides', label: 'Slides', w: 4 },
-    { key: 'poster', label: 'Poster', w: 4 },
-    { key: 'presentation', label: 'Presentation', w: 4 },
-    { key: 'demonstration', label: 'Demonstration', w: 4 },
-    { key: 'qna', label: 'Q&A', w: 4 },
-  ]},
-  { title: 'Technical merit', weight: 5, items: [
-    { key: 'technical_merit', label: 'Technical merit', w: 5 },
-  ]},
-]
-const ALL = GROUPS.flatMap(g => g.items)
 
 export default function Home() {
   const [entries, setEntries] = useState<Entry[]>([])
@@ -35,7 +12,13 @@ export default function Home() {
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    fetch('/api/entries').then(r => r.json()).then(setEntries)
+    fetch('/api/entries')
+      .then(async r => {
+        const d = await r.json()
+        if (!r.ok) throw new Error(d.error)
+        setEntries(d)
+      })
+      .catch(err => setStatus({ ok: false, msg: `Could not load teams: ${err.message}` }))
   }, [])
 
   const answered = Object.keys(scores).length
@@ -43,9 +26,10 @@ export default function Home() {
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    setBusy(true)
     const form = e.currentTarget // not available after the await
     const f = Object.fromEntries(new FormData(form))
+
+    setBusy(true)
     try {
       const res = await fetch('/api/submit', {
         method: 'POST',

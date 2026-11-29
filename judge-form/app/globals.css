@@ -183,3 +183,64 @@ h1, h2, .label, .tag {
 }
 @keyframes flicker { 50% { translate: 0 1px; } 25%, 75% { translate: 0 -0.5px; } }
 @media (prefers-reduced-motion: reduce) { .torch-flame { animation: none; } }
+
+/* results: detail toggle, byte chips, per-judge table */
+.toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.95rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.btn-sm {
+  min-width: 4.5rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--orange);
+  background: transparent;
+  border: 1px solid var(--orange);
+  border-radius: var(--radius);
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-sm:hover, .btn-sm-on { color: #080808; background: var(--orange); box-shadow: var(--glow); }
+
+.chip {
+  flex: none;
+  padding: 0.4rem 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.chip-on { color: #080808; background: var(--orange); border-color: var(--gold); box-shadow: var(--glow); }
+
+.detail { border-collapse: collapse; font-size: 0.95rem; }
+.detail th, .detail td { padding: 0.45rem 0.35rem; text-align: center; }
+.detail td:first-child, .detail th:first-child { padding-left: 0.25rem; min-width: 7.5rem; }
+.detail tbody tr { border-top: 1px solid var(--line); }
+.detail .group td {
+  padding-top: 0.7rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--orange);
+  border-top: 1px solid var(--orange);
+}
+.detail .avg { font-weight: 700; color: var(--gold); }
+.detail .total td { font-weight: 700; border-top: 1px solid var(--orange); }
