@@ -1,0 +1,185 @@
+@import "tailwindcss";
+
+/* ───────── Design tokens ─────────
+   Colour:  near-black base, charcoal surfaces, one orange accent, gold secondary.
+   Type:    Rajdhani only (angular, geometric); uppercase for headings & labels.
+   Space:   4px base → 4 / 8 / 12 / 16 / 24.
+   Shape:   square-ish (2px radius), 1px hairlines, corner-bracket accent on cards.
+   Glow:    orange, restrained, reserved for focus/selected/primary action.        */
+:root {
+  --bg: #080808;
+  --surface: #141414;
+  --line: #2a2a2a;
+  --orange: #ff7900;
+  --gold: #ffb02e;
+  --text: #f5f5f5;
+  --muted: #a0a0a0;
+  --radius: 2px;
+  --glow: 0 0 14px rgba(255, 121, 0, 0.45);
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --font-sans: var(--font-rajdhani);
+}
+
+body {
+  color: var(--text);
+  font-family: var(--font-rajdhani), system-ui, sans-serif;
+  font-size: 1.05rem;
+  background-color: var(--bg);
+  background-attachment: fixed;
+  background-image:
+    /* embers: sparse orange specks */
+    radial-gradient(circle at 20% 30%, rgba(255, 150, 40, 0.55) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 70% 60%, rgba(255, 121, 0, 0.45) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 45% 85%, rgba(255, 176, 46, 0.5) 0 1px, transparent 1.5px),
+    /* ambient glow rising from the bottom, faint haze at the top */
+    radial-gradient(ellipse 90% 40% at 50% 108%, rgba(255, 90, 0, 0.22), transparent 70%),
+    radial-gradient(ellipse 70% 25% at 50% -5%, rgba(255, 121, 0, 0.10), transparent 70%);
+  background-size: 173px 197px, 241px 229px, 307px 283px, auto, auto;
+}
+
+h1, h2, .label, .tag {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* app bar */
+.appbar {
+  border-bottom: 1px solid var(--line);
+  background: rgba(8, 8, 8, 0.85);
+  position: relative;
+}
+.appbar::after { /* short orange segment on the hairline */
+  content: "";
+  position: absolute;
+  left: 0; bottom: -1px;
+  width: 72px; height: 2px;
+  background: var(--orange);
+  box-shadow: var(--glow);
+}
+
+/* card */
+.card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem;
+}
+.card::before { /* corner bracket */
+  content: "";
+  position: absolute;
+  top: -1px; left: -1px;
+  width: 16px; height: 16px;
+  border-top: 2px solid var(--orange);
+  border-left: 2px solid var(--orange);
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.card-title .tag { color: var(--orange); font-size: 0.85rem; font-weight: 700; padding: 0.1rem 0.45rem; border: 1px solid var(--orange); border-radius: var(--radius); }
+.weight { color: var(--gold); font-weight: 700; }
+
+/* inputs */
+.field { display: block; }
+.field input, .field select, .field textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.6rem 0.75rem;
+  min-height: 2.9rem;
+  font: inherit;
+  font-size: 1.05rem; /* ≥16px so iOS doesn't zoom */
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color: var(--orange);
+  box-shadow: var(--glow);
+}
+
+/* score selector */
+.level {
+  cursor: pointer;
+  text-align: center;
+  padding: 0.5rem 0;
+  min-width: 0;
+  overflow: hidden;
+  min-height: 3.5rem;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition: border-color 0.15s, color 0.15s, background 0.15s, box-shadow 0.15s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.level .n { display: block; font-size: 1.35rem; font-weight: 700; line-height: 1.1; }
+.level .t { display: block; font-size: 0.56rem; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; }
+.level:hover { border-color: var(--orange); color: var(--text); }
+.level:has(input:checked) {
+  color: #080808;
+  background: var(--orange);
+  border-color: var(--gold);
+  box-shadow: var(--glow);
+}
+.level:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* primary action */
+.submit {
+  min-height: 3rem;
+  padding: 0 1.4rem;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #080808;
+  background: var(--orange);
+  border-radius: var(--radius);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  transition: background 0.15s, filter 0.15s;
+}
+.submit:hover:not(:disabled) { background: var(--gold); }
+.submit:disabled { opacity: 0.6; cursor: wait; }
+
+/* bottom action bar */
+.actionbar {
+  background: rgba(8, 8, 8, 0.96);
+  border-top: 1px solid var(--orange);
+  box-shadow: 0 -8px 24px rgba(255, 90, 0, 0.12);
+}
+
+/* torch icon: flame scales/brightens with --p (0..1) */
+.torch { width: 26px; height: 46px; flex: none; overflow: visible; }
+.torch-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: scale(calc(0.35 + 0.65 * var(--p)));
+  opacity: calc(0.45 + 0.55 * var(--p));
+  filter: drop-shadow(0 0 calc(2px + 8px * var(--p)) rgba(255, 121, 0, 0.9));
+  transition: transform 0.4s ease, opacity 0.4s ease, filter 0.4s ease;
+  animation: flicker 2.2s ease-in-out infinite;
+}
+@keyframes flicker { 50% { translate: 0 1px; } 25%, 75% { translate: 0 -0.5px; } }
+@media (prefers-reduced-motion: reduce) { .torch-flame { animation: none; } }

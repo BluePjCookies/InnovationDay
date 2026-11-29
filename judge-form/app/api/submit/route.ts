@@ -1,0 +1,30 @@
+import { supabase } from '@/lib/supabase'
+
+const CRITERIA = [
+  'implemented_features', 'ease_of_use', 'innovation',
+  'relevance', 'feasibility',
+  'slides', 'poster', 'presentation', 'demonstration', 'qna',
+  'technical_merit',
+]
+
+export async function POST(req: Request) {
+  const body = await req.json()
+  const { code, judge_number, entry_id, comments } = body
+
+  if (code !== process.env.JUDGE_CODE) {
+    return Response.json({ error: 'Wrong access code' }, { status: 401 })
+  }
+  const isScore = (n: unknown, max: number) => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= max
+  if (!entry_id || !isScore(judge_number, 5) || !CRITERIA.every(c => isScore(body[c], 4))) {
+    return Response.json({ error: 'Missing or invalid fields' }, { status: 400 })
+  }
+
+  const scores = Object.fromEntries(CRITERIA.map(c => [c, body[c]]))
+  const { error } = await supabase.from('submissions').upsert(
+    { judge_number, entry_id, comments, ...scores },
+    { onConflict: 'judge_number,entry_id' }
+  )
+
+  if (error) return Response.json({ error: error.message }, { status: 500 })
+  return Response.json({ ok: true })
+}
