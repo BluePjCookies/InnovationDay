@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { GROUPS, ALL } from '@/lib/criteria'
+import { JUDGE_NAMES, GROUPS, ALL } from '@/lib/criteria'
 
 type Row = { id: string; byte: string; name: string; judges: number; avg: number }
 type Sub = { entry_id: string; judge_number: number; comments: string | null } & Record<string, number | string | null>
@@ -157,16 +157,17 @@ export default function Results() {
                   </table>
                 </div>
 
-                {subs.some(s => s.comments) && (
-                  <div className="mt-4 space-y-2">
-                    <p className="label">Comments</p>
-                    {subs.filter(s => s.comments).map(s => (
-                      <p key={s.judge_number} className="border-l-2 border-[color:var(--orange)] pl-3 text-sm">
-                        <span className="font-bold text-[color:var(--orange)]">J{s.judge_number}</span> {s.comments}
-                      </p>
-                    ))}
-                  </div>
-                )}
+                <div className="mt-3 space-y-2 text-sm">
+                  {JUDGE_NAMES.map((n, i) => {
+                    const c = bySub(i + 1)?.comments
+                    return (
+                      <div key={n} className="border-l-2 border-[color:var(--orange)] pl-3">
+                        <b className="text-[color:var(--orange)]">J{i + 1}</b>: {n}
+                        <p className={c ? '' : 'text-[color:var(--muted)]'}>{c || 'No comment'}</p>
+                      </div>
+                    )
+                  })}
+                </div>
               </section>
             )}
           </>

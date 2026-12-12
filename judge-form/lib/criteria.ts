@@ -22,3 +22,5 @@ export const GROUPS = [
   ]},
 ]
 export const ALL = GROUPS.flatMap(g => g.items)
+
+export const JUDGE_NAMES = ['COL Wong Pui Pin', 'ME6 Noh Kok Tiong', 'ME6 Wu Lian Zheng', 'Mr Ang Thiam Lee', 'Mr Foo Kok Jian']

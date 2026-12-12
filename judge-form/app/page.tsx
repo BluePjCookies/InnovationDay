@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect, FormEvent, CSSProperties } from 'react'
-import { LEVELS, GROUPS, ALL } from '@/lib/criteria'
+import Link from 'next/link'
+import { JUDGE_NAMES as JUDGES, LEVELS, GROUPS, ALL } from '@/lib/criteria'
 
 type Entry = { id: string; name: string }
 
@@ -58,10 +59,13 @@ export default function Home() {
           <div>
             <p className="label !text-[color:var(--orange)]">Judging portal</p>
             <h1 className="text-xl font-bold leading-tight sm:text-2xl">Innovation Day</h1>
+            <p className="mt-0.5 text-xs leading-tight text-[color:var(--muted)]">
+              Burning bright, igniting change, illuminating the way.
+            </p>
           </div>
-          <p className="max-w-[9.5rem] text-right text-xs leading-tight text-[color:var(--muted)]">
-            Burning bright, igniting change, illuminating the way.
-          </p>
+          <Link href="/results" className="label !text-[color:var(--text)] border border-[color:var(--line)] px-3 py-2">
+            Results
+          </Link>
         </div>
       </header>
 
@@ -75,7 +79,7 @@ export default function Home() {
               <label className="field"><span className="label">Judge</span>
                 <select name="judge_number" required defaultValue="">
                   <option value="" disabled>Select…</option>
-                  {[1, 2, 3, 4, 5].map(n => <option key={n} value={n}>Judge {n}</option>)}
+                  {JUDGES.map((j, i) => <option key={i} value={i + 1}>J{i + 1}: {j}</option>)}
                 </select>
               </label>
               <label className="field"><span className="label">Byte (team)</span>
@@ -139,6 +143,9 @@ export default function Home() {
             </div>
           </div>
         </form>
+        <Link href="/results" className="mt-4 block rounded-lg border border-[color:var(--orange)] p-3 text-center font-semibold text-[color:var(--orange)]">
+          View results →
+        </Link>
       </main>
     </>
   )
