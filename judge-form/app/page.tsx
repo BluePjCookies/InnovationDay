@@ -11,6 +11,13 @@ export default function Home() {
   const [scores, setScores] = useState<Record<string, number>>({})
   const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null)
   const [busy, setBusy] = useState(false)
+  // ponytail: login kept in localStorage (code re-checked server-side on every submit); no sessions/cookies
+  const [auth, setAuth] = useState<{ code: string; judge: number } | null | undefined>(undefined)
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable after mount
+    try { setAuth(JSON.parse(localStorage.getItem('judge-auth') ?? 'null')) } catch { setAuth(null) }
+  }, [])
+  function logout() { localStorage.removeItem('judge-auth'); setAuth(null); setStatus(null) }
 
   useEffect(() => {
     fetch('/api/entries')
@@ -35,7 +42,7 @@ export default function Home() {
       const res = await fetch('/api/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...f, judge_number: Number(f.judge_number), ...scores }),
+        body: JSON.stringify({ ...f, ...auth, judge_number: auth!.judge, ...scores }),
       })
       const data = await res.json()
       if (res.ok) {
@@ -45,12 +52,16 @@ export default function Home() {
         window.scrollTo({ top: 0, behavior: 'smooth' })
       } else {
         setStatus({ ok: false, msg: data.error })
+        if (res.status === 401) logout() // code was changed server-side: log in again
       }
     } catch {
       setStatus({ ok: false, msg: 'Network error — please try again.' })
     }
     setBusy(false)
   }
+
+  if (auth === undefined) return null
+  if (!auth) return <Login onDone={a => { localStorage.setItem('judge-auth', JSON.stringify(a)); setAuth(a) }} />
 
   return (
     <>
@@ -72,23 +83,16 @@ export default function Home() {
       <main className="relative mx-auto w-full max-w-xl flex-1 px-4 pb-6 pt-4">
         <form onSubmit={submit} className="space-y-3">
           <section className="card grid gap-3">
-            <label className="field"><span className="label">Access code</span>
-              <input name="code" type="password" required />
-            </label>
-            <div className="grid grid-cols-2 gap-3">
-              <label className="field"><span className="label">Judge</span>
-                <select name="judge_number" required defaultValue="">
-                  <option value="" disabled>Select…</option>
-                  {JUDGES.map((j, i) => <option key={i} value={i + 1}>J{i + 1}: {j}</option>)}
-                </select>
-              </label>
-              <label className="field"><span className="label">Byte (team)</span>
-                <select name="entry_id" required defaultValue="">
-                  <option value="" disabled>Select…</option>
-                  {entries.map(en => <option key={en.id} value={en.id}>{en.name}</option>)}
-                </select>
-              </label>
+            <div className="flex items-center justify-between gap-3 text-sm">
+              <span><b>J{auth.judge}</b>: {JUDGES[auth.judge - 1]}</span>
+              <button type="button" onClick={logout} className="label underline">Log out</button>
             </div>
+            <label className="field"><span className="label">Byte (team)</span>
+              <select name="entry_id" required defaultValue="">
+                <option value="" disabled>Select…</option>
+                {entries.map(en => <option key={en.id} value={en.id}>{en.name}</option>)}
+              </select>
+            </label>
           </section>
 
           {GROUPS.map(g => (
@@ -167,5 +171,43 @@ function Torch({ progress }: { progress: number }) {
         <rect x="13" y="36" width="6" height="18" />
       </g>
     </svg>
+  )
+}
+
+function Login({ onDone }: { onDone: (a: { code: string; judge: number }) => void }) {
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  async function go(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>
+    setBusy(true); setErr('')
+    try {
+      const res = await fetch('/api/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: f.code }),
+      })
+      if (res.ok) return onDone({ code: f.code, judge: Number(f.judge_number) })
+      setErr((await res.json()).error)
+    } catch { setErr('Network error — please try again.') }
+    setBusy(false)
+  }
+  return (
+    <main className="mx-auto flex min-h-screen w-full max-w-xl flex-col justify-center px-4">
+      <p className="label !text-[color:var(--orange)]">Judging portal</p>
+      <h1 className="mb-4 text-2xl font-bold">Innovation Day — Judge login</h1>
+      <form onSubmit={go} className="card grid gap-3">
+        <label className="field"><span className="label">Access code</span>
+          <input name="code" type="password" required />
+        </label>
+        <label className="field"><span className="label">Judge</span>
+          <select name="judge_number" required defaultValue="">
+            <option value="" disabled>Select your name…</option>
+            {JUDGES.map((j, i) => <option key={i} value={i + 1}>J{i + 1}: {j}</option>)}
+          </select>
+        </label>
+        {err && <p role="alert" className="text-sm font-medium text-red-400">{err}</p>}
+        <button disabled={busy} className="submit">{busy ? 'Checking…' : 'Log in'}</button>
+      </form>
+    </main>
   )
 }

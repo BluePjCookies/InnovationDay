@@ -1,0 +1,83 @@
+'use client'
+import { useState, FormEvent } from 'react'
+import { JUDGE_NAMES } from '@/lib/criteria'
+
+type Data = { entries: { id: string; name: string }[]; submissions: { judge_number: number; entry_id: string }[] }
+
+// Unlinked admin page. Code is held in memory only: refreshing the page logs out.
+export default function Admin() {
+  const [code, setCode] = useState('')
+  const [data, setData] = useState<Data | null>(null)
+  const [err, setErr] = useState('')
+
+  async function call(body: object) {
+    setErr('')
+    const res = await fetch('/api/admin', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, ...body }),
+    })
+    const d = await res.json()
+    if (!res.ok) { setErr(d.error); return null }
+    return d
+  }
+  const load = async () => { const d = await call({ action: 'list' }); if (d) setData(d); return !!d }
+
+  async function login(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    await load()
+  }
+  async function del(judge_number: number, entry_id?: string, label = '') {
+    if (!confirm(`Delete ${label}? This cannot be undone.`)) return
+    if (await call({ action: 'delete', judge_number, entry_id })) load()
+  }
+
+  if (!data) {
+    return (
+      <main className="mx-auto flex min-h-screen w-full max-w-xl flex-col justify-center px-4">
+        <h1 className="mb-4 text-2xl font-bold">Admin login</h1>
+        <form onSubmit={login} className="card grid gap-3">
+          <label className="field"><span className="label">Access code</span>
+            <input type="password" required value={code} onChange={e => setCode(e.target.value)} />
+          </label>
+          {err && <p role="alert" className="text-sm font-medium text-red-400">{err}</p>}
+          <button className="submit">Log in</button>
+        </form>
+      </main>
+    )
+  }
+
+  const teamName = (id: string) => data.entries.find(e => e.id === id)?.name.trim() ?? id
+  return (
+    <main className="mx-auto w-full max-w-xl space-y-3 px-4 py-4">
+      <h1 className="text-2xl font-bold">Admin — delete submissions</h1>
+      {err && <p role="alert" className="text-sm text-red-400">{err}</p>}
+      {JUDGE_NAMES.map((name, i) => {
+        const j = i + 1
+        const subs = data.submissions.filter(s => s.judge_number === j)
+        return (
+          <section key={j} className="card">
+            <h2 className="card-title">
+              <span>J{j}: {name}</span><span className="tag">{subs.length}</span>
+            </h2>
+            {subs.length === 0 && <p className="text-sm text-[color:var(--muted)]">No submissions</p>}
+            <ul className="space-y-1.5 text-sm">
+              {subs.map(s => (
+                <li key={s.entry_id} className="flex items-center justify-between gap-3">
+                  <span>{teamName(s.entry_id)}</span>
+                  <button onClick={() => del(j, s.entry_id, `J${j}'s submission for ${teamName(s.entry_id)}`)}
+                    className="label text-red-400 underline">Delete</button>
+                </li>
+              ))}
+            </ul>
+            {subs.length > 0 && (
+              <button onClick={() => del(j, undefined, `ALL ${subs.length} submissions by J${j}`)}
+                className="label mt-3 border border-red-400 px-3 py-2 text-red-400">
+                Delete all by J{j}
+              </button>
+            )}
+          </section>
+        )
+      })}
+    </main>
+  )
+}
