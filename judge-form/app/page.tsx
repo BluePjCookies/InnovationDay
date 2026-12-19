@@ -1,7 +1,7 @@
 'use client'
-import { useState, useEffect, FormEvent, CSSProperties } from 'react'
+import { useState, useEffect, useCallback, FormEvent, CSSProperties } from 'react'
 import Link from 'next/link'
-import { JUDGE_NAMES as JUDGES, LEVELS, GROUPS, ALL } from '@/lib/criteria'
+import { BYTE_TITLES, JUDGE_NAMES as JUDGES, LEVELS, GROUPS, ALL } from '@/lib/criteria'
 
 type Entry = { id: string; name: string }
 
@@ -11,6 +11,7 @@ export default function Home() {
   const [scores, setScores] = useState<Record<string, number>>({})
   const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null)
   const [busy, setBusy] = useState(false)
+  const [done, setDone] = useState<string[]>([]) // byte ids this judge has already submitted
   // ponytail: login kept in localStorage (code re-checked server-side on every submit); no sessions/cookies
   const [auth, setAuth] = useState<{ code: string; judge: number } | null | undefined>(undefined)
   useEffect(() => {
@@ -28,6 +29,16 @@ export default function Home() {
       })
       .catch(err => setStatus({ ok: false, msg: `Could not load teams: ${err.message}` }))
   }, [])
+
+  const judge = auth ? auth.judge : null
+  const loadDone = useCallback(() => {
+    if (judge === null) return
+    fetch('/api/results').then(r => r.json()).then(d =>
+      setDone((d.submissions ?? []).filter((s: { judge_number: number }) => s.judge_number === judge)
+        .map((s: { entry_id: string }) => s.entry_id))
+    ).catch(() => {}) // ponytail: on failure the server's 409 + overwrite popup still guards duplicates
+  }, [judge])
+  useEffect(loadDone, [loadDone])
 
   const answered = Object.keys(scores).length
   const total = ALL.reduce((t, i) => t + ((scores[i.key] ?? 0) / 4) * i.w, 0)
@@ -56,6 +67,7 @@ export default function Home() {
       if (res.ok) {
         form.reset() // clear only on success so a failed submit doesn't lose the judge's work
         setScores({})
+        loadDone()
         setStatus({ ok: true, msg: 'Score submitted. Thank you.' })
         window.scrollTo({ top: 0, behavior: 'smooth' })
       } else {
@@ -98,7 +110,7 @@ export default function Home() {
             <label className="field"><span className="label">Byte (team)</span>
               <select name="entry_id" required defaultValue="">
                 <option value="" disabled>Select…</option>
-                {entries.map(en => <option key={en.id} value={en.id}>{en.name}</option>)}
+                {entries.filter(en => !done.includes(en.id)).map(en => <option key={en.id} value={en.id}>{en.name.trim()}: {BYTE_TITLES[en.name.match(/\d+/)?.[0] ?? ''] ?? ''}</option>)}
               </select>
             </label>
           </section>
