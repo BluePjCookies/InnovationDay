@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { JUDGE_NAMES, GROUPS, ALL } from '@/lib/criteria'
 
-type Row = { id: string; byte: string; name: string; judges: number; avg: number; penalty: boolean }
+type Row = { id: string; byte: string; name: string; judges: number; avg: number; penalty: number }
 type Sub = { entry_id: string; judge_number: number; comments: string | null } & Record<string, number | string | null>
 
 const JUDGES = [1, 2, 3, 4, 5]
@@ -71,7 +71,7 @@ export default function Results() {
                       <td className="py-2.5 font-bold text-[color:var(--orange)]">{r.byte}</td>
                       <td className="py-2.5">{r.name}</td>
                       <td className="py-2.5 text-right tabular-nums">{r.judges}/5</td>
-                      <td className="py-2.5 text-right text-lg font-bold tabular-nums">{r.avg}{r.penalty && <span className="ml-1 text-xs font-medium text-red-400">−5</span>}</td>
+                      <td className="py-2.5 text-right text-lg font-bold tabular-nums">{r.avg}{r.penalty > 0 && <span className="ml-1 text-xs font-medium text-red-400">−{r.penalty}</span>}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -137,9 +137,9 @@ export default function Results() {
                         })}
                         <td className="avg tabular-nums">{fmt(mean(subs.map(weighted)), 0)}</td>
                       </tr>
-                      {selected.penalty && (
+                      {selected.penalty > 0 && (
                         <tr className="total">
-                          <td className="text-left text-red-400" colSpan={6}>Time penalty −5 → final</td>
+                          <td className="text-left text-red-400" colSpan={6}>Time penalty −{selected.penalty} → final</td>
                           <td className="avg tabular-nums">{selected.avg}</td>
                         </tr>
                       )}

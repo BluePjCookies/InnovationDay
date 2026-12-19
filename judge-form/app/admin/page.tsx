@@ -2,7 +2,7 @@
 import { useState, FormEvent } from 'react'
 import { JUDGE_NAMES } from '@/lib/criteria'
 
-type Data = { code: string; entries: { id: string; name: string; time_penalty: boolean | null }[]; submissions: { judge_number: number; entry_id: string }[] }
+type Data = { code: string; penalty_points: number; entries: { id: string; name: string; time_penalty: boolean | null }[]; submissions: { judge_number: number; entry_id: string }[] }
 
 // Unlinked admin page. Code is held in memory only: refreshing the page logs out.
 export default function Admin() {
@@ -51,6 +51,10 @@ export default function Admin() {
     if (await call({ action: 'penalty', entry_id: id, value })) load()
   }
 
+  async function setPoints(value: number) {
+    if (await call({ action: 'penalty_points', value })) load()
+  }
+
   async function copy() {
     await navigator.clipboard.writeText(data!.code)
     setCopied(true)
@@ -75,7 +79,17 @@ export default function Admin() {
         </div>
       </section>
       <section className="card">
-        <h2 className="card-title"><span>Time penalty</span><span className="tag">−5</span></h2>
+        <h2 className="card-title"><span>Time penalty</span><span className="tag">−{data.penalty_points}</span></h2>
+        <label className="mb-3 flex items-center justify-between gap-3 text-sm">
+          <span>Points deducted (same for every penalised byte)</span>
+          <input type="number" min={0} max={100} step={1} inputMode="numeric" className="w-20 !py-1 text-right"
+            key={data.penalty_points} defaultValue={data.penalty_points}
+            onBlur={ev => {
+              const v = Math.abs(Math.round(Number(ev.target.value))) // "-3" means 3 points off
+              if (Number.isFinite(v) && v <= 100 && v !== data.penalty_points) setPoints(v)
+              else ev.target.value = String(data.penalty_points)
+            }} />
+        </label>
         <ul className="space-y-1.5 text-sm">
           {data.entries.map(e => (
             <li key={e.id}>
