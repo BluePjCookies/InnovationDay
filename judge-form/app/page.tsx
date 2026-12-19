@@ -39,11 +39,19 @@ export default function Home() {
 
     setBusy(true)
     try {
-      const res = await fetch('/api/submit', {
+      const send = (overwrite: boolean) => fetch('/api/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...f, ...auth, judge_number: auth!.judge, ...scores }),
+        body: JSON.stringify({ ...f, ...auth, judge_number: auth!.judge, ...scores, overwrite }),
       })
+      let res = await send(false)
+      // already scored this byte: ask before replacing the earlier scores
+      if (res.status === 409 && confirm('You have already submitted scores for this byte. Replace your earlier scores with these?')) {
+        res = await send(true)
+      } else if (res.status === 409) {
+        setBusy(false)
+        return setStatus({ ok: false, msg: 'Not submitted — your earlier scores were kept.' })
+      }
       const data = await res.json()
       if (res.ok) {
         form.reset() // clear only on success so a failed submit doesn't lose the judge's work

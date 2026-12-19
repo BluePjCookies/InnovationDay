@@ -9,7 +9,7 @@ const CRITERIA = [
 
 export async function POST(req: Request) {
   const body = await req.json()
-  const { code, judge_number, entry_id, comments } = body
+  const { code, judge_number, entry_id, comments, overwrite } = body
 
   if (code !== process.env.JUDGE_CODE) {
     return Response.json({ error: 'Wrong access code' }, { status: 401 })
@@ -17,6 +17,12 @@ export async function POST(req: Request) {
   const isScore = (n: unknown, max: number) => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= max
   if (!entry_id || !isScore(judge_number, 5) || !CRITERIA.every(c => isScore(body[c], 4))) {
     return Response.json({ error: 'Missing or invalid fields' }, { status: 400 })
+  }
+
+  if (!overwrite) {
+    const { data } = await supabase.from('submissions').select('entry_id')
+      .eq('judge_number', judge_number).eq('entry_id', entry_id).maybeSingle()
+    if (data) return Response.json({ error: 'Already submitted', exists: true }, { status: 409 })
   }
 
   const scores = Object.fromEntries(CRITERIA.map(c => [c, body[c]]))
