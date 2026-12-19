@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { JUDGE_NAMES, GROUPS, ALL } from '@/lib/criteria'
 
-type Row = { id: string; byte: string; name: string; judges: number; avg: number }
+type Row = { id: string; byte: string; name: string; judges: number; avg: number; penalty: boolean }
 type Sub = { entry_id: string; judge_number: number; comments: string | null } & Record<string, number | string | null>
 
 const JUDGES = [1, 2, 3, 4, 5]
@@ -13,9 +13,8 @@ const fmt = (n: number | null, d = 1) => (n === null ? '–' : n.toFixed(d))
 const weighted = (s: Sub) => ALL.reduce((t, c) => t + ((s[c.key] as number) / 4) * c.w, 0)
 
 export default function Results() {
-  const [data, setData] = useState<{ rows: Row[]; code: string; submissions: Sub[] } | null>(null)
+  const [data, setData] = useState<{ rows: Row[]; submissions: Sub[] } | null>(null)
   const [error, setError] = useState('')
-  const [copied, setCopied] = useState(false)
   const [tick, setTick] = useState(0) // bump to refresh
   const [detailed, setDetailed] = useState(false)
   const [picked, setPicked] = useState<string | null>(null)
@@ -30,12 +29,6 @@ export default function Results() {
       })
       .catch(err => setError(err.message))
   }, [tick])
-
-  async function copy() {
-    await navigator.clipboard.writeText(data!.code)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1500)
-  }
 
   const selected = data?.rows.find(r => r.id === picked) ?? data?.rows[0]
   const subs = data && selected ? data.submissions.filter(s => s.entry_id === selected.id) : []
@@ -78,26 +71,17 @@ export default function Results() {
                       <td className="py-2.5 font-bold text-[color:var(--orange)]">{r.byte}</td>
                       <td className="py-2.5">{r.name}</td>
                       <td className="py-2.5 text-right tabular-nums">{r.judges}/5</td>
-                      <td className="py-2.5 text-right text-lg font-bold tabular-nums">{r.avg}</td>
+                      <td className="py-2.5 text-right text-lg font-bold tabular-nums">{r.avg}{r.penalty && <span className="ml-1 text-xs font-medium text-red-400">−5</span>}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </section>
 
-            <section className="card">
-              <h2 className="card-title"><span>Result code</span></h2>
-              <code className="block break-all border border-[color:var(--line)] bg-[color:var(--bg)] p-3 font-mono text-sm text-[color:var(--gold)]">
-                {data.code}
-              </code>
-              <div className="mt-3 flex gap-3">
-                <button className="submit" onClick={copy}>{copied ? 'Copied' : 'Copy code'}</button>
-                <button className="label !text-[color:var(--text)] border border-[color:var(--line)] px-4"
-                  onClick={() => setTick(t => t + 1)}>
-                  Refresh
-                </button>
-              </div>
-            </section>
+            <button className="label !text-[color:var(--text)] border border-[color:var(--line)] px-4 py-2"
+              onClick={() => setTick(t => t + 1)}>
+              Refresh
+            </button>
 
             <div className="toggle">
               <span>Judges&apos; detailed scores</span>
@@ -153,6 +137,12 @@ export default function Results() {
                         })}
                         <td className="avg tabular-nums">{fmt(mean(subs.map(weighted)), 0)}</td>
                       </tr>
+                      {selected.penalty && (
+                        <tr className="total">
+                          <td className="text-left text-red-400" colSpan={6}>Time penalty −5 → final</td>
+                          <td className="avg tabular-nums">{selected.avg}</td>
+                        </tr>
+                      )}
                     </tbody>
                   </table>
                 </div>

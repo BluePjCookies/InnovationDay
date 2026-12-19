@@ -2,13 +2,14 @@
 import { useState, FormEvent } from 'react'
 import { JUDGE_NAMES } from '@/lib/criteria'
 
-type Data = { entries: { id: string; name: string }[]; submissions: { judge_number: number; entry_id: string }[] }
+type Data = { code: string; entries: { id: string; name: string; time_penalty: boolean | null }[]; submissions: { judge_number: number; entry_id: string }[] }
 
 // Unlinked admin page. Code is held in memory only: refreshing the page logs out.
 export default function Admin() {
   const [code, setCode] = useState('')
   const [data, setData] = useState<Data | null>(null)
   const [err, setErr] = useState('')
+  const [copied, setCopied] = useState(false)
 
   async function call(body: object) {
     setErr('')
@@ -46,11 +47,47 @@ export default function Admin() {
     )
   }
 
+  async function penalise(id: string, value: boolean) {
+    if (await call({ action: 'penalty', entry_id: id, value })) load()
+  }
+
+  async function copy() {
+    await navigator.clipboard.writeText(data!.code)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1500)
+  }
+
   const teamName = (id: string) => data.entries.find(e => e.id === id)?.name.trim() ?? id
   return (
     <main className="mx-auto w-full max-w-xl space-y-3 px-4 py-4">
       <h1 className="text-2xl font-bold">Admin — delete submissions</h1>
       {err && <p role="alert" className="text-sm text-red-400">{err}</p>}
+      <section className="card">
+        <h2 className="card-title"><span>Result code</span></h2>
+        <code className="block break-all border border-[color:var(--line)] bg-[color:var(--bg)] p-3 font-mono text-sm text-[color:var(--gold)]">
+          {data.code}
+        </code>
+        <div className="mt-3 flex gap-3">
+          <button className="submit" onClick={copy}>{copied ? 'Copied' : 'Copy code'}</button>
+          <button className="label !text-[color:var(--text)] border border-[color:var(--line)] px-4" onClick={load}>
+            Refresh
+          </button>
+        </div>
+      </section>
+      <section className="card">
+        <h2 className="card-title"><span>Time penalty</span><span className="tag">−5</span></h2>
+        <ul className="space-y-1.5 text-sm">
+          {data.entries.map(e => (
+            <li key={e.id}>
+              <label className="flex items-center justify-between gap-3">
+                <span>{e.name.trim()}</span>
+                <input type="checkbox" className="h-5 w-5" checked={!!e.time_penalty}
+                  onChange={ev => penalise(e.id, ev.target.checked)} />
+              </label>
+            </li>
+          ))}
+        </ul>
+      </section>
       {JUDGE_NAMES.map((name, i) => {
         const j = i + 1
         const subs = data.submissions.filter(s => s.judge_number === j)
