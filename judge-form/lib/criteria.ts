@@ -26,4 +26,4 @@ export const ALL = GROUPS.flatMap(g => g.items)
 export const JUDGE_NAMES = ['COL Wong Pui Pin', 'ME6 Noh Kok Tiong', 'ME6 Wu Lian Zheng', 'Mr Ang Thiam Lee', 'Mr Foo Kok Jian']
 
 // Project titles by byte number; the DB entry names stay "Byte N" because results parse the number from them
-export const BYTE_TITLES: Record<string, string> = { '1': 'Level Up!', '2': 'FlowSight', '3': 'LOTWATCH', '4': 'Insight', '5': 'Wing Admin Hub' }
+export const BYTE_TITLES: Record<string, string> = { '1': 'Level Up!', '2': 'FlowSight', '3': 'LOTWATCH', '4': 'RABBITHOLE', '5': 'Wing Admin Hub' }
