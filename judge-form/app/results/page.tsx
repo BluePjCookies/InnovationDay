@@ -6,7 +6,7 @@ import { JUDGE_NAMES, GROUPS, ALL } from '@/lib/criteria'
 type Row = { id: string; byte: string; name: string; judges: number; avg: number; penalty: number }
 type Sub = { entry_id: string; judge_number: number; comments: string | null } & Record<string, number | string | null>
 
-const JUDGES = [1, 2, 3, 4, 5]
+const JUDGES = JUDGE_NAMES.map((_, i) => i + 1)
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null)
 const fmt = (n: number | null, d = 1) => (n === null ? '–' : n.toFixed(d))
 // weighted score out of 100 for one submission
@@ -70,7 +70,7 @@ export default function Results() {
                     <tr key={r.byte} className="border-t border-[color:var(--line)]">
                       <td className="py-2.5 font-bold text-[color:var(--orange)]">{r.byte}</td>
                       <td className="py-2.5">{r.name}</td>
-                      <td className="py-2.5 text-right tabular-nums">{r.judges}/5</td>
+                      <td className="py-2.5 text-right tabular-nums">{r.judges}/{JUDGES.length}</td>
                       <td className="py-2.5 text-right text-lg font-bold tabular-nums">{r.avg}{r.penalty > 0 && <span className="ml-1 text-xs font-medium text-red-400">−{r.penalty}</span>}</td>
                     </tr>
                   ))}
@@ -102,7 +102,7 @@ export default function Results() {
                   ))}
                 </div>
                 <h2 className="card-title">
-                  <span>{selected.name}</span><span className="tag">{subs.length}/5 judges</span>
+                  <span>{selected.name}</span><span className="tag">{subs.length}/{JUDGES.length} judges</span>
                 </h2>
 
                 <div className="-mx-1 overflow-x-auto">
@@ -139,7 +139,7 @@ export default function Results() {
                       </tr>
                       {selected.penalty > 0 && (
                         <tr className="total">
-                          <td className="text-left text-red-400" colSpan={6}>Time penalty −{selected.penalty} → final</td>
+                          <td className="text-left text-red-400" colSpan={JUDGES.length + 1}>Time penalty −{selected.penalty} → final</td>
                           <td className="avg tabular-nums">{selected.avg}</td>
                         </tr>
                       )}
@@ -172,7 +172,7 @@ function FragmentRows({ title, weight, children }: { title: string; weight: numb
   return (
     <>
       <tr className="group">
-        <td colSpan={7} className="text-left">{title} · {weight}%</td>
+        <td colSpan={JUDGES.length + 2} className="text-left">{title} · {weight}%</td>
       </tr>
       {children}
     </>

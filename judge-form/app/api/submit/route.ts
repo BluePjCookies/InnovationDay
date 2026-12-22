@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { JUDGE_NAMES } from '@/lib/criteria'
 
 const CRITERIA = [
   'implemented_features', 'ease_of_use', 'innovation',
@@ -15,7 +16,7 @@ export async function POST(req: Request) {
     return Response.json({ error: 'Wrong access code' }, { status: 401 })
   }
   const isScore = (n: unknown, max: number) => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= max
-  if (!entry_id || !isScore(judge_number, 5) || !CRITERIA.every(c => isScore(body[c], 4))) {
+  if (!entry_id || !isScore(judge_number, JUDGE_NAMES.length) || !CRITERIA.every(c => isScore(body[c], 4))) {
     return Response.json({ error: 'Missing or invalid fields' }, { status: 400 })
   }
 
