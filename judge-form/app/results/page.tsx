@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { JUDGE_NAMES, GROUPS, ALL } from '@/lib/criteria'
 
 type Row = { id: string; byte: string; name: string; judges: number; avg: number; penalty: number }
@@ -13,6 +14,7 @@ const fmt = (n: number | null, d = 1) => (n === null ? '–' : n.toFixed(d))
 const weighted = (s: Sub) => ALL.reduce((t, c) => t + ((s[c.key] as number) / 4) * c.w, 0)
 
 export default function Results() {
+  const publicView = usePathname() === '/view' // /view is for the audience: no link into the judging portal
   const [data, setData] = useState<{ rows: Row[]; submissions: Sub[] } | null>(null)
   const [error, setError] = useState('')
   const [tick, setTick] = useState(0) // bump to refresh
@@ -42,9 +44,11 @@ export default function Results() {
             <p className="label !text-[color:var(--orange)]">Innovation Day</p>
             <h1 className="text-xl font-bold leading-tight sm:text-2xl">Results</h1>
           </div>
-          <Link href="/" className="label !text-[color:var(--text)] border border-[color:var(--line)] px-3 py-2">
-            Back
-          </Link>
+          {!publicView && (
+            <Link href="/" className="label !text-[color:var(--text)] border border-[color:var(--line)] px-3 py-2">
+              Back
+            </Link>
+          )}
         </div>
       </header>
 
