@@ -75,7 +75,7 @@ export default function Results() {
                       <td className="py-2.5 font-bold text-[color:var(--orange)]">{r.byte}</td>
                       <td className="py-2.5">{r.name}</td>
                       <td className="py-2.5 text-right tabular-nums">{r.judges}/{JUDGES.length}</td>
-                      <td className="py-2.5 text-right text-lg font-bold tabular-nums">{r.avg}{r.penalty > 0 && <span className="ml-1 text-xs font-medium text-red-400">−{r.penalty}</span>}</td>
+                      <td className="py-2.5 text-right text-lg font-bold tabular-nums">{r.avg.toFixed(1)}{r.penalty > 0 && <span className="ml-1 text-xs font-medium text-red-400">−{r.penalty}</span>}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -139,12 +139,12 @@ export default function Results() {
                           const s = bySub(j)
                           return <td key={j} className="tabular-nums">{s ? fmt(weighted(s), 0) : '–'}</td>
                         })}
-                        <td className="avg tabular-nums">{fmt(mean(subs.map(weighted)), 0)}</td>
+                        <td className="avg tabular-nums">{fmt(mean(subs.map(weighted)))}</td>
                       </tr>
                       {selected.penalty > 0 && (
                         <tr className="total">
                           <td className="text-left text-red-400" colSpan={JUDGES.length + 1}>Time penalty −{selected.penalty} → final</td>
-                          <td className="avg tabular-nums">{selected.avg}</td>
+                          <td className="avg tabular-nums">{selected.avg.toFixed(1)}</td>
                         </tr>
                       )}
                     </tbody>

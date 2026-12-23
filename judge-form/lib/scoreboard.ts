@@ -25,11 +25,12 @@ export async function getScoreboard() {
     .map((e, i) => {
       const totals = (subs.data ?? []).filter(s => s.entry_id === e.id).map(s => Number(s.weighted_total))
       const judges = totals.length
-      const raw = judges ? Math.round(totals.reduce((a, b) => a + b, 0) / judges) : 0
-      const avg = judges ? Math.max(0, raw - e.penalty) : 0 // ponytail: whole numbers to match the code format; drop Math.round for decimals
-      return { id: e.id, byte: `B${e.name.match(/\d+/)?.[0] ?? i + 1}`, name: e.name, judges, avg, penalty: e.penalty }
+      const mean = judges ? totals.reduce((a, b) => a + b, 0) / judges : 0
+      const avg = judges ? Math.max(0, Math.round(mean * 10) / 10 - e.penalty) : 0 // shown with 1 decimal place
+      const whole = judges ? Math.max(0, Math.round(mean) - e.penalty) : 0 // the result code keeps whole numbers
+      return { id: e.id, byte: `B${e.name.match(/\d+/)?.[0] ?? i + 1}`, name: e.name, judges, avg, whole, penalty: e.penalty }
     })
 
-  const code_string = `${PREFIX};${rows.map(r => `${r.byte}=${r.avg}/${r.judges}`).join(';')}`
+  const code_string = `${PREFIX};${rows.map(r => `${r.byte}=${r.whole}/${r.judges}`).join(';')}`
   return { rows, code: code_string, submissions: raw.data ?? [] }
 }
